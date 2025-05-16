@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mariadb
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: asdf1234
+    volumes:
+      - ./db-data:/var/lib/mysql
+    ports:
+      - 3306:3306
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 7070:8080
+    depends_on:
+      - db
+  backend:
+    image: y/backend
+    restart: always
+    build:
+      context: y-backend
+    ports:
+      - 8080:8080
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    image: y/frontend
+    restart: always
+    build:
+      context: y-backend
+      args:
+        - Y_API=${Y_API}
+    ports:
+      - 80:80
+    depends_on:
+      - backend
