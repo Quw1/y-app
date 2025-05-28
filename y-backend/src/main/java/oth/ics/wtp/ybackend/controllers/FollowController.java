@@ -1,0 +1,46 @@
+package oth.ics.wtp.ybackend.controllers;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+import oth.ics.wtp.ybackend.dtos.UserDto;
+import oth.ics.wtp.ybackend.entities.User;
+import oth.ics.wtp.ybackend.services.AuthService;
+import oth.ics.wtp.ybackend.services.FollowService;
+import oth.ics.wtp.ybackend.services.UserService;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("users")
+public class FollowController {
+
+    private final FollowService followService;
+    private final AuthService authService;
+
+    public FollowController(FollowService followService, AuthService authService) {
+        this.followService = followService;
+        this.authService = authService;
+    }
+
+    // Follow the user
+    @SecurityRequirement(name = "basicAuth")
+    @PostMapping("{userId}/follow")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void follow(HttpServletRequest request, @PathVariable String userId) {
+        User follower = authService.logIn(request);
+        followService.follow(follower.getUsername(), userId);
+    }
+
+    // Unfollow the user
+    @SecurityRequirement(name = "basicAuth")
+    @PostMapping("{userId}/unfollow")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unfollow(HttpServletRequest request, @PathVariable String userId) {
+        User follower = authService.logIn(request);
+        followService.unfollow(follower.getUsername(), userId);
+    }
+}
+
