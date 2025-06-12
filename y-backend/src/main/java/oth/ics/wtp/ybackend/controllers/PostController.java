@@ -48,6 +48,6 @@ public class PostController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePost(HttpServletRequest request, @PathVariable String postId) {
         User user = authService.logIn(request);
-        postService.delete(UUID.fromString(postId));
+        postService.delete(UUID.fromString(postId), user.getUsername());
     }
 }

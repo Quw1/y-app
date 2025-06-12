@@ -1,5 +1,6 @@
 package oth.ics.wtp.ybackend.services;
 
+import oth.ics.wtp.ybackend.Roles;
 import oth.ics.wtp.ybackend.dtos.CreatePostDto;
 import oth.ics.wtp.ybackend.dtos.PostDto;
 import oth.ics.wtp.ybackend.ClientErrors;
@@ -62,10 +63,15 @@ public class PostService {
                 .orElseThrow(() -> ClientErrors.postNotFound(postId));
     }
 
-    public void delete(UUID postId) {
+    public void delete(UUID postId, String username) {
+        User user = userRepo.findByUsername(username).orElseThrow(() -> ClientErrors.userNotFound(username));
         Post post = postRepo.findById(postId)
                 .orElseThrow(() -> ClientErrors.postNotFound(postId));
-        postRepo.delete(post);
+        if (post.getAuthor().equals(user) || user.getRoles().contains(Roles.ADMIN)) {
+            postRepo.delete(post);
+        } else {
+            throw ClientErrors.forbidden("ADMIN");
+        }
     }
 
     private PostDto toDto(Post post) {
