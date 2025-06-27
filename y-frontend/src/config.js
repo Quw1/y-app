@@ -1,0 +1,1 @@
+export const API_URL = import.meta.env.VITE_Y_API || "http://localhost:8080";
