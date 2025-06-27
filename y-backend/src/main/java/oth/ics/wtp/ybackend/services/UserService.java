@@ -55,7 +55,7 @@ public class UserService {
     }
 
     static public UserDto toDto(User user) {
-        return new UserDto(user.getUsername(), user.getRoles());
+        return new UserDto(user.getUsername(), user.getDisplayName(), user.getRoles());
     }
 
     static public User fromDto(CreateUserDto dto) {
@@ -64,6 +64,7 @@ public class UserService {
                 .username(dto.username())
                 .password(hashedPassword)
                 .roles(dto.roles())
+                .displayName(dto.displayName())
                 .build();
     }
 
