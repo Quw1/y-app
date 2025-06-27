@@ -28,7 +28,7 @@ public class ClientErrors {
     }
 
     public static ResponseStatusException postAlreadyLiked(String username, UUID postId) {
-        return log(new ResponseStatusException(HttpStatus.BAD_REQUEST, "post already by user " + username + "for post " + postId));
+        return log(new ResponseStatusException(HttpStatus.BAD_REQUEST, "post already liked by user " + username + "for post " + postId));
     }
 
     public static ResponseStatusException likeNotFound(String username, UUID postId) {

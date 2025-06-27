@@ -56,9 +56,7 @@ import static java.rmi.server.LogStream.log;
             String password = parts[1];
             ClientErrors.logToConsole(userName + ' ' + password + ' ' + authHeader);
             String hashedPassword = Crypto.hashPassword(password);
-            ClientErrors.logToConsole(hashedPassword);
             User user = userRepo.findByUsername(userName).orElseThrow();
-            ClientErrors.logToConsole(hashedPassword + ' ' + user.getPassword());
             if (!user.getPassword().equals(hashedPassword)) {
                 throw new Exception();
             }

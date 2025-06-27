@@ -1,11 +1,14 @@
 package oth.ics.wtp.ybackend.services;
 
+import lombok.RequiredArgsConstructor;
 import oth.ics.wtp.ybackend.Roles;
 import oth.ics.wtp.ybackend.dtos.CreatePostDto;
 import oth.ics.wtp.ybackend.dtos.PostDto;
 import oth.ics.wtp.ybackend.ClientErrors;
 import oth.ics.wtp.ybackend.entities.Post;
 import oth.ics.wtp.ybackend.entities.User;
+import oth.ics.wtp.ybackend.repositories.FollowRepository;
+import oth.ics.wtp.ybackend.repositories.LikeRepository;
 import oth.ics.wtp.ybackend.repositories.PostRepository;
 import oth.ics.wtp.ybackend.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,20 +19,18 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class PostService {
 
     private final PostRepository postRepo;
     private final UserRepository userRepo;
+    private final LikeRepository likeRepository;
+    private final FollowRepository followRepository;
 
-    @Autowired
-    public PostService(PostRepository postRepo, UserRepository userRepo) {
-        this.postRepo = postRepo;
-        this.userRepo = userRepo;
-    }
 
-    public List<PostDto> listRecent() {
+    public List<PostDto> listRecent(String currentUsername) {
         return postRepo.findTop20ByOrderByCreatedAtDesc().stream()
-                .map(this::toDto)
+                .map(post -> toDto(post, currentUsername))
                 .toList();
     }
 
@@ -45,21 +46,21 @@ public class PostService {
 
         Post post = Post.builder().content(dto.content()).author(author).createdAt(now).build();
         postRepo.save(post);
-        return toDto(post);
+        return toDto(post, authorUsername);
     }
 
-    public List<PostDto> findByAuthor(String username) {
+    public List<PostDto> findByAuthor(String username, String currentUsername) {
         return userRepo.findByUsername(username)
                 .map(postRepo::findAllByAuthor)
                 .orElseThrow(() -> ClientErrors.userNotFound(username))
                 .stream()
-                .map(this::toDto)
+                .map(post -> toDto(post, currentUsername))
                 .toList();
     }
 
-    public PostDto get(UUID postId) {
+    public PostDto get(UUID postId, String currentUsername) {
         return postRepo.findById(postId)
-                .map(this::toDto)
+                .map(post -> toDto(post, currentUsername))
                 .orElseThrow(() -> ClientErrors.postNotFound(postId));
     }
 
@@ -74,7 +75,18 @@ public class PostService {
         }
     }
 
-    private PostDto toDto(Post post) {
-        return new PostDto(post.getId(), post.getContent(), post.getAuthor().getUsername());
+    private PostDto toDto(Post post, String username) {
+        boolean liked = likeRepository.existsByUser_UsernameAndPost_Id(username, post.getId());
+        int likeCount = likeRepository.countByPost(post);
+        Boolean currentUserFollowingAuthor = null;
+        if (!username.equals(post.getAuthor().getUsername())) {
+            currentUserFollowingAuthor = followRepository.existsByFollower_UsernameAndFollowing_Username(
+                    username, post.getAuthor().getUsername()
+            );
+        }
+
+
+        return new PostDto(post.getId(), post.getContent(), post.getAuthor().getUsername(), liked, likeCount,
+                currentUserFollowingAuthor);
     }
 }

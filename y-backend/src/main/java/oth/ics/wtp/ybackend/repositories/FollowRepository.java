@@ -12,6 +12,8 @@ public interface FollowRepository extends JpaRepository<Follow, UUID> {
 
     boolean existsByFollowerAndFollowing(User follower, User following);
 
+    boolean existsByFollower_UsernameAndFollowing_Username(String followerUsername, String followingUsername);
+
     Optional<Follow> findByFollowerAndFollowing(User follower, User following);
 
     List<Follow> findAllByFollower(User follower);  // who i follow

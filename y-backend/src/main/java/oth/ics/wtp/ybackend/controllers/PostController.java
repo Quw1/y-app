@@ -26,13 +26,15 @@ public class PostController {
     }
 
     @GetMapping(value = "posts", produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<PostDto> getAllPosts() {
-        return postService.listRecent();
+    public List<PostDto> getAllPosts(HttpServletRequest request) {
+        User user = authService.logIn(request);
+        return postService.listRecent(user.getUsername());
     }
 
     @GetMapping(value = "posts/{postId}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public PostDto getPost(@PathVariable String postId) {
-        return postService.get(UUID.fromString(postId));
+    public PostDto getPost(HttpServletRequest request, @PathVariable String postId) {
+        User user = authService.logIn(request);
+        return postService.get(UUID.fromString(postId), user.getUsername());
     }
 
     @SecurityRequirement(name = "basicAuth")

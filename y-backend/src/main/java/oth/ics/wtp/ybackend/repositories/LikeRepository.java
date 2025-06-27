@@ -12,6 +12,8 @@ public interface LikeRepository extends JpaRepository<Like, UUID> {
 
     Optional<Like> findByUserAndPost(User user, Post post);
 
+    boolean existsByUser_UsernameAndPost_Id(String userUsername, UUID postId);
+
     boolean existsByUserAndPost(User user, Post post);
 
     int countByPost(Post post);
