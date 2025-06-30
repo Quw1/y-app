@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import LoginPage from "@/pages/auth/LoginPage";
 import HomePage from "@/pages";
 import { useAuth } from "@/hooks/useAuth";
+import UserProfile from "./pages/users/UserProfile";
+import Layout from "./pages/Layout";
 
 function PrivateRoute({ children }) {
   const { user } = useAuth();
@@ -18,10 +20,15 @@ export default function AppRouter() {
           path="/"
           element={
             <PrivateRoute>
-             <HomePage/>
+              <HomePage />
             </PrivateRoute>
           }
         />
+        <Route path="/user/:username" element={
+          <Layout>
+            <UserProfile />
+          </Layout>
+        } />
       </Routes>
     </BrowserRouter>
   );

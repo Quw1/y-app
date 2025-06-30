@@ -31,7 +31,7 @@ export default function UserCard() {
 
           <DropdownMenuContent
             className="w-(--radix-dropdown-menu-trigger-width) min-w-50 rounded-lg"
-            side="bottom"
+            side="right"
             align="end"
             sideOffset={30}
           > 

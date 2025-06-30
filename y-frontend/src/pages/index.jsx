@@ -12,7 +12,6 @@ export default function HomePage() {
                 <Feed />
             </main>
             <aside className="p-4 hidden md:block space-y-4">
-                <UserCard />
                 <Trending />
             </aside>
         </div>

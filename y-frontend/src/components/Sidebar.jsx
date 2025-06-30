@@ -4,6 +4,8 @@
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
+  SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -26,26 +28,25 @@ export default function Sidebar() {
   const NavContent = () => (
 
     <nav aria-label="Main navigation">
-  <ul className="space-y-2 mt-6">
-    {navItems.map(({ icon: Icon, label, href }) => (
-      <li key={label}>
-        <NavLink
-          to={href}
-          className={({ isActive }) =>
-            `flex w-full items-center text-base font-normal justify-start gap-2 px-3 py-2 rounded-md ${
-              isActive
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`
-          }
-        >
-          <Icon className="h-5 w-5" />
-          {label}
-        </NavLink>
-      </li>
-    ))}
-  </ul>
-</nav>
+      <ul className="space-y-2 mt-6">
+        {navItems.map(({ icon: Icon, label, href }) => (
+          <li key={label}>
+            <NavLink
+              to={href}
+              className={({ isActive }) =>
+                `flex w-full items-center text-base font-normal justify-start gap-2 px-3 py-2 rounded-md ${isActive
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`
+              }
+            >
+              <Icon className="h-5 w-5" />
+              {label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 
   return (
@@ -60,7 +61,8 @@ export default function Sidebar() {
           </SheetTrigger>
           <SheetContent side="left" className="w-64 p-6 flex flex-col justify-between">
             <div>
-              <h2 className="text-xl font-bold mb-6">whY</h2>
+              <SheetTitle className="text-xl font-bold mb-6">whY</SheetTitle>
+              <SheetDescription hidden>Mobile navigation</SheetDescription>
               <NavContent />
             </div>
             <UserCard />
@@ -69,10 +71,17 @@ export default function Sidebar() {
       </div>
 
       {/* Desktop */}
-      <aside className="hidden md:flex md:flex-col w-64 min-h-screen border-r bg-background p-6">
-        <h2 className="text-2xl font-semibold mb-8">whY</h2>
-        <NavContent />
-      </aside>
+      <aside className="hidden md:flex flex-col w-64 h-screen border-r bg-background p-6 sticky top-0">
+  <h2 className="text-2xl font-semibold mb-8">whY</h2>
+
+  <nav className="flex-grow overflow-y-auto">
+    <NavContent />
+  </nav>
+
+  <div className="mt-auto">
+    <UserCard />
+  </div>
+</aside>
     </>
   );
 }
