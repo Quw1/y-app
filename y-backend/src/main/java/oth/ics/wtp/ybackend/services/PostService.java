@@ -75,6 +75,12 @@ public class PostService {
         }
     }
 
+    public List<PostDto> getByUser(String username, String currentUsername) {
+        return postRepo.findAllByAuthor_Username(username).stream()
+                .map(post -> toDto(post, currentUsername))
+                .toList();
+    }
+
     private PostDto toDto(Post post, String username) {
         boolean liked = likeRepository.existsByUser_UsernameAndPost_Id(username, post.getId());
         int likeCount = likeRepository.countByPost(post);

@@ -7,6 +7,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import oth.ics.wtp.ybackend.dtos.CreatePostDto;
 import oth.ics.wtp.ybackend.dtos.PostDto;
+import oth.ics.wtp.ybackend.dtos.UserDto;
 import oth.ics.wtp.ybackend.services.AuthService;
 import oth.ics.wtp.ybackend.services.PostService;
 import oth.ics.wtp.ybackend.entities.User;
@@ -51,5 +52,12 @@ public class PostController {
     public void deletePost(HttpServletRequest request, @PathVariable String postId) {
         User user = authService.logIn(request);
         postService.delete(UUID.fromString(postId), user.getUsername());
+    }
+
+    @SecurityRequirement(name = "basicAuth")
+    @GetMapping(value = "users/{username}/posts", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<PostDto> getUserPosts(HttpServletRequest request, @PathVariable String username) {
+        User user = authService.logIn(request);
+        return postService.getByUser(username, user.getUsername());
     }
 }

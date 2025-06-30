@@ -11,7 +11,7 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
 
     List<Post> findAllByAuthor(User author);
 
-    List<Post> findAllByAuthor_Id(UUID userId);
+    List<Post> findAllByAuthor_Username(String authorUsername);
 
     List<Post> findByContentContainingIgnoreCase(String keyword);
 
