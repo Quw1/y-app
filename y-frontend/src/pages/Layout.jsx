@@ -1,4 +1,3 @@
-import Feed from "@/components/Feed";
 import Sidebar from "@/components/Sidebar";
 import Trending from "@/components/Trending";
 import UserCard from "@/components/UserCard";
