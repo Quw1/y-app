@@ -26,15 +26,24 @@ public class PostController {
         this.authService = authService;
     }
 
-    @GetMapping(value = "posts", produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<PostDto> getAllPosts(HttpServletRequest request) {
-        User user = authService.logIn(request);
-        return postService.listRecent(user.getUsername());
+    @SecurityRequirement(name = "basicAuth")
+    @GetMapping(value = "posts/discover", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<PostDto> getDiscover(HttpServletRequest request) {
+        User user = authService.getAuthenticatedUser(request);
+        return postService.listTop(user.getUsername());
     }
 
+    @SecurityRequirement(name = "basicAuth")
+    @GetMapping(value = "posts/feed", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<PostDto> getFeed(HttpServletRequest request) {
+        User user = authService.getAuthenticatedUser(request);
+        return postService.getFeed(user);
+    }
+
+    @SecurityRequirement(name = "basicAuth")
     @GetMapping(value = "posts/{postId}", produces = MediaType.APPLICATION_JSON_VALUE)
     public PostDto getPost(HttpServletRequest request, @PathVariable String postId) {
-        User user = authService.logIn(request);
+        User user = authService.getAuthenticatedUser(request);
         return postService.get(UUID.fromString(postId), user.getUsername());
     }
 
@@ -42,7 +51,7 @@ public class PostController {
     @PostMapping(value = "posts", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public PostDto createPost(HttpServletRequest request, @RequestBody CreatePostDto createPostDto) {
-        User author = authService.logIn(request);
+        User author = authService.getAuthenticatedUser(request);
         return postService.create(createPostDto, author.getUsername());
     }
 
@@ -50,14 +59,14 @@ public class PostController {
     @DeleteMapping("posts/{postId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePost(HttpServletRequest request, @PathVariable String postId) {
-        User user = authService.logIn(request);
+        User user = authService.getAuthenticatedUser(request);
         postService.delete(UUID.fromString(postId), user.getUsername());
     }
 
     @SecurityRequirement(name = "basicAuth")
     @GetMapping(value = "users/{username}/posts", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<PostDto> getUserPosts(HttpServletRequest request, @PathVariable String username) {
-        User user = authService.logIn(request);
+        User user = authService.getAuthenticatedUser(request);
         return postService.getByUser(username, user.getUsername());
     }
 }
