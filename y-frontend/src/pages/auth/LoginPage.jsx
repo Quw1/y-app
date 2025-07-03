@@ -10,6 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
+import { Toaster } from "sonner";
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import { AlertCircleIcon } from "lucide-react";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -34,15 +37,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <Card className="w-full max-w-sm">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <Toaster richColors closeButton />
+      <Card className="w-full max-w-md shadow">
         <CardHeader>
-          <CardTitle>Login</CardTitle>
+          <CardTitle className="text-xl font-bold">Login</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="username">Username</Label>
+              <Label className="pb-2" htmlFor="username">Username</Label>
               <Input
                 id="username"
                 value={username}
@@ -51,7 +55,7 @@ export default function LoginPage() {
               />
             </div>
             <div>
-              <Label htmlFor="password">Password</Label>
+              <Label className="pb-2" htmlFor="password">Password</Label>
               <Input
                 id="password"
                 type="password"
@@ -60,13 +64,20 @@ export default function LoginPage() {
                 required
               />
             </div>
-            {error && (
-              <p className="text-sm text-red-500">{error}</p>
-            )}
+            {error && <Alert variant="destructive">
+              <AlertCircleIcon />
+              <AlertTitle>{error}</AlertTitle>
+            </Alert>}
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Logging in..." : "Login"}
             </Button>
           </form>
+          <p className="text-center text-sm text-gray-600 pt-4">
+            Don't have an account yet?{" "}
+            <a href="/sign-up" className="text-blue-600 hover:underline">
+              Sign up
+            </a>
+          </p>
         </CardContent>
       </Card>
     </div>
