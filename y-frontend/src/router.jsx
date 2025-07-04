@@ -3,10 +3,11 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-
 import LoginPage from "@/pages/auth/LoginPage";
 import HomePage from "@/pages";
 import { useAuth } from "@/hooks/useAuth";
-import UserProfile from "./pages/users/UserProfile";
-import Layout from "./pages/Layout";
-import CurrentUserProfile from "./pages/users/CurrentUserProfile";
-import SearchPage from "./pages/search/SearchPage";
+import UserProfile from "@/pages/users/UserProfile";
+import Layout from "@/pages/Layout";
+import SearchPage from "@/pages/search/SearchPage";
+import DiscoverPage from "@/pages/posts/DiscoverPage";
+import SignUpPage from "@/pages/auth/SignUpPage";
 
 function PrivateRoute({ children }) {
   const { user } = useAuth();
@@ -30,18 +31,21 @@ export default function AppRouter() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/sign-up" element={<SignUpPage />} />
         <Route
           path="/"
           element={
             <PrivateRoute>
-              <HomePage />
+              <Layout>
+                <HomePage />
+              </Layout>
             </PrivateRoute>
           }
         />
         <Route path="/profile" element={
           <PrivateRoute>
             <Layout>
-              <CurrentUserProfile />
+              <UserProfile />
             </Layout>
           </PrivateRoute>
         } />
@@ -56,6 +60,13 @@ export default function AppRouter() {
           <PrivateRoute>
             <Layout>
               <SearchPage />
+            </Layout>
+          </PrivateRoute>
+        } />
+        <Route path="/discover" element={
+          <PrivateRoute>
+            <Layout>
+              <DiscoverPage />
             </Layout>
           </PrivateRoute>
         } />
