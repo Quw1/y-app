@@ -1,16 +1,21 @@
 package oth.ics.wtp.ybackend.services;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import oth.ics.wtp.ybackend.Crypto;
+import oth.ics.wtp.ybackend.Roles;
 import oth.ics.wtp.ybackend.dtos.CreateUserDto;
+import oth.ics.wtp.ybackend.dtos.TrendingUserDto;
 import oth.ics.wtp.ybackend.dtos.UserDto;
 import oth.ics.wtp.ybackend.ClientErrors;
 import oth.ics.wtp.ybackend.entities.User;
 import oth.ics.wtp.ybackend.repositories.FollowRepository;
+import oth.ics.wtp.ybackend.repositories.PostRepository;
 import oth.ics.wtp.ybackend.repositories.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -20,6 +25,7 @@ public class UserService {
 
     private final UserRepository userRepo;
     private final FollowRepository followRepository;
+    private final PostRepository postRepository;
 
     public List<UserDto> list(User currentUser) {
         return userRepo.findAll().stream()
@@ -33,6 +39,19 @@ public class UserService {
                 .toList();
     }
 
+    public List<TrendingUserDto> getTrendingAuthors() {
+        LocalDateTime since = LocalDateTime.now().minusDays(3);
+        List<Object[]> trending = postRepository.findTrendingAuthors(since, PageRequest.of(0, 5));
+
+        return trending.stream()
+                .map(row -> {
+                    User u = (User) row[0];
+                    Long likesCount = (Long) row[1];
+                    return new TrendingUserDto(u.getUsername(), u.getDisplayName(), likesCount);
+                })
+                .toList();
+    }
+
     public UserDto create(CreateUserDto dto) {
         if (dto.username() == null || dto.username().isBlank() ||
                 dto.password() == null || dto.password().isBlank()) {
@@ -42,8 +61,12 @@ public class UserService {
         if (userRepo.existsByUsername(dto.username())) {
             throw ClientErrors.userNameTaken(dto.username());
         }
-
-        User user = fromDto(dto);
+        List<String> roles = new ArrayList<>();
+        roles.add(Roles.USER);
+        if (!userRepo.existsBy()) {
+            roles.add(Roles.ADMIN);
+        }
+        User user = fromDto(dto, roles);
         userRepo.save(user);
         return toDto(user, user, followRepository);
     }
@@ -64,8 +87,6 @@ public class UserService {
                 .orElseThrow(() -> ClientErrors.userNotFound(username));
     }
 
-
-
     static public UserDto toDto(User user, User currentUser, FollowRepository followRepository) {
         Boolean isFollowing;
         if (Objects.equals(user.getUsername(), currentUser.getUsername())) {
@@ -76,12 +97,12 @@ public class UserService {
         return new UserDto(user.getUsername(), user.getDisplayName(), user.getRoles(), isFollowing);
     }
 
-    static public User fromDto(CreateUserDto dto) {
+    static public User fromDto(CreateUserDto dto, List<String> roles) {
         String hashedPassword = Crypto.hashPassword(dto.password());
         return User.builder()
                 .username(dto.username())
                 .password(hashedPassword)
-                .roles(dto.roles())
+                .roles(roles)
                 .displayName(dto.displayName())
                 .build();
     }

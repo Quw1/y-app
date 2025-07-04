@@ -8,10 +8,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import oth.ics.wtp.ybackend.dtos.CreateUserDto;
+import oth.ics.wtp.ybackend.dtos.TrendingUserDto;
 import oth.ics.wtp.ybackend.dtos.UserDto;
 import oth.ics.wtp.ybackend.entities.User;
 import oth.ics.wtp.ybackend.services.AuthService;
-import oth.ics.wtp.ybackend.services.FollowService;
 import oth.ics.wtp.ybackend.services.UserService;
 
 import java.util.List;
@@ -41,8 +41,14 @@ public class UserController {
     @SecurityRequirement(name = "basicAuth")
     @GetMapping(value = "search", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<UserDto> searchUsers(HttpServletRequest request, @RequestParam("q") String q) {
-        User user = authService.logIn(request);
+        User user = authService.getAuthenticatedUser(request);
         return userService.search(user, q);
+    }
+
+    @SecurityRequirement(name = "basicAuth")
+    @GetMapping(value = "trending", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<TrendingUserDto> getTrendingAuthors(HttpServletRequest request) {
+        return userService.getTrendingAuthors();
     }
 
     @ResponseStatus(HttpStatus.CREATED)
@@ -55,7 +61,7 @@ public class UserController {
     @GetMapping(value = "users/{username}", produces = MediaType.APPLICATION_JSON_VALUE)
     public UserDto getUser(HttpServletRequest request, @PathVariable String username) {
         //authService.requireRole(request, ADMIN);
-        User user = authService.logIn(request);
+        User user = authService.getAuthenticatedUser(request);
         return userService.get(user, username);
     }
 
@@ -70,7 +76,7 @@ public class UserController {
     @SecurityRequirement(name = "basicAuth")
     @PostMapping(value = "users/login", produces = MediaType.APPLICATION_JSON_VALUE)
     public UserDto logIn(HttpServletRequest request) {
-        User user = authService.logIn(request);
+        User user = authService.getAuthenticatedUser(request);
         return userService.get(user, user.getUsername());
     }
 
@@ -80,18 +86,4 @@ public class UserController {
     public void logOut(HttpServletRequest request) {
         authService.logOut(request);
     }
-
-//    @SecurityRequirement(name = "basicAuth")
-//    @PostMapping("users/{username}/follow")
-//    public void follow(HttpServletRequest request, @PathVariable String username) {
-//        User follower = authService.logIn(request);
-//        followService.follow(follower.getUsername(), username);
-//    }
-//
-//    @SecurityRequirement(name = "basicAuth")
-//    @DeleteMapping("users/{username}/follow")
-//    public void unfollow(HttpServletRequest request, @PathVariable String username) {
-//        User follower = authService.logIn(request);
-//        followService.unfollow(follower.getUsername(), username);
-//    }
 }
