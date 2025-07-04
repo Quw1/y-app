@@ -40,7 +40,7 @@ import static java.rmi.server.LogStream.log;
                 return user.get();
             } else {
                 logOut(request);
-                throw ClientErrors.unauthorized();
+                throw ClientErrors.unauthorized(userName);
             }
         }
         return logIn(request);
@@ -64,7 +64,7 @@ import static java.rmi.server.LogStream.log;
             return user;
         } catch (Exception e) {
             logOut(request);
-            throw ClientErrors.unauthorized();
+            throw ClientErrors.unauthorized("");
         }
     }
 

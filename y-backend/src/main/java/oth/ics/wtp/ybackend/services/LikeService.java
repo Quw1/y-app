@@ -10,6 +10,7 @@ import oth.ics.wtp.ybackend.repositories.LikeRepository;
 import oth.ics.wtp.ybackend.repositories.PostRepository;
 import oth.ics.wtp.ybackend.repositories.UserRepository;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -31,6 +32,10 @@ public class LikeService {
                 .orElseThrow(() -> ClientErrors.userNotFound(username));
         Post post = postRepo.findById(postId)
                 .orElseThrow(() -> ClientErrors.postNotFound(postId));
+
+        if (Objects.equals(post.getAuthor().getUsername(), username)) {
+            throw ClientErrors.authorCantLikePost(username);
+        }
 
         if (likeRepo.existsByUserAndPost(user, post)) {
             throw ClientErrors.postAlreadyLiked(username, postId);
