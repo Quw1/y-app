@@ -12,7 +12,7 @@ export default function SearchPage() {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const { handleFollow, handleUnfollow } = usePostHandlers(() => {
+  const { handleFollow } = usePostHandlers(() => {
     handleSearch(query);
   });
 
@@ -53,7 +53,7 @@ export default function SearchPage() {
         className="w-full"
       />
 
-      {loading && <p>Searching...</p>}
+      {loading && <p className="text-sm text-gray-500">Searching...</p>}
 
       {!loading && results.length === 0 && query && (
         <p className="text-sm text-gray-500">No users found.</p>
@@ -82,8 +82,7 @@ export default function SearchPage() {
                 <FollowButton
                   username={user.username}
                   following={user.isFollowing}
-                  onFollow={handleFollow}
-                  onUnfollow={handleUnfollow}
+                  handleFollow={handleFollow}
                 />
               )}
             </CardContent>

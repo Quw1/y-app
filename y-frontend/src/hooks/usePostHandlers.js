@@ -3,23 +3,27 @@ import { api } from "@/lib/api";
 import { toast } from "sonner";
 
 export function usePostHandlers(refetch) {
-  const handleFollow = async (username) => {
+  const handleFollow = async (username, isFollowing) => {
     try {
-      await api.post(`/users/${username}/follow`);
+      if (isFollowing) {
+        await api.post(`/users/${username}/unfollow`);
+      } else {
+        await api.post(`/users/${username}/follow`);
+      }
       if (typeof refetch === "function") refetch();
     } catch (error) {
-      console.error("Failed to follow user", error);
+      console.error("Failed to toggle follow for a user", error);
     }
   };
 
-  const handleUnfollow = async (username) => {
-    try {
-      await api.post(`/users/${username}/unfollow`);
-      if (typeof refetch === "function") refetch();
-    } catch (error) {
-      console.error("Failed to unfollow user", error);
-    }
-  };
+  // const handleUnfollow = async (username) => {
+  //   try {
+  //     await api.post(`/users/${username}/unfollow`);
+  //     if (typeof refetch === "function") refetch();
+  //   } catch (error) {
+  //     console.error("Failed to unfollow user", error);
+  //   }
+  // };
 
   const handleLike = async (postId, liked) => {
     try {
@@ -34,7 +38,6 @@ export function usePostHandlers(refetch) {
     }
   };
 
-
   const handleDelete = async (postId) => {
     try {
       await api.delete(`/posts/${postId}`);
@@ -47,5 +50,5 @@ export function usePostHandlers(refetch) {
     }
   };
 
-  return { handleFollow, handleUnfollow, handleLike, handleDelete };
+  return { handleFollow, handleLike, handleDelete };
 }

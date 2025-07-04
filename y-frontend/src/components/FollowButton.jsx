@@ -17,8 +17,7 @@ import {
 export default function FollowButton({ 
   username, 
   following, 
-  onFollow, 
-  onUnfollow 
+  handleFollow,
 }) {
   if (following === null) {
     return null;
@@ -40,7 +39,7 @@ export default function FollowButton({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={() => onUnfollow(username)}>
+          <AlertDialogAction onClick={() => handleFollow(username, following)}>
             Unfollow
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -50,7 +49,7 @@ export default function FollowButton({
     <Button
       variant="outline"
       size="sm"
-      onClick={() => onFollow(username)}
+      onClick={() => handleFollow(username, following)}
     >
       Follow
     </Button>
