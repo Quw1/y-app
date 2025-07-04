@@ -8,6 +8,8 @@ services:
       - ./db-data:/var/lib/mysql
     ports:
       - 3306:3306
+    healthcheck:
+      test: ["CMD", "mariadb-admin" ,"ping", "-h", "localhost", "--password=asdf1234"]
   adminer:
     image: adminer
     restart: always
@@ -19,7 +21,7 @@ services:
     image: y/backend
     restart: always
     build:
-      context: y-backend
+      context: ./y-backend
     ports:
       - 8080:8080
     depends_on:
@@ -29,9 +31,9 @@ services:
     image: y/frontend
     restart: always
     build:
-      context: y-backend
+      context: ./y-frontend
       args:
-        - Y_API=${Y_API}
+        Y_API: http://localhost:8080
     ports:
       - 80:80
     depends_on:
