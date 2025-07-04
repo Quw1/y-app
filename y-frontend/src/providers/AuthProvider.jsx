@@ -8,6 +8,8 @@ export const AuthProvider = ({ children }) => {
     return saved ? JSON.parse(saved) : null;
   });
 
+  const [authReady, setAuthReady] = useState(false);
+
   const login = async (username, password) => {
     try {
       setAuth(username, password);
@@ -32,17 +34,15 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const saved = localStorage.getItem("user");
-    console.log('4')
     if (saved) {
       const { username, password } = JSON.parse(saved);
       setAuth(username, password);
-      console.log('5')
     }
-    console.log('6')
+    setAuthReady(true);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, logout, authReady }}>
       {children}
     </AuthContext.Provider>
   );

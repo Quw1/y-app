@@ -24,7 +24,6 @@ export default function Post({
   handleFollow,
   handleUnfollow,
   handleLike,
-  canDelete = false,
   onDelete,
 }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -88,7 +87,7 @@ export default function Post({
             {post.likedByCurrentUser ? "❤️" : "🤍"} {post.likeCount}
           </Button>
 
-          {canDelete && (
+          {onDelete && (
             <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" size="sm">
@@ -106,7 +105,7 @@ export default function Post({
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={() => {
-                      onDelete();
+                      onDelete(post.id);
                       setDeleteOpen(false);
                     }}
                   >

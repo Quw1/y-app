@@ -34,7 +34,15 @@ public class UserController {
     @GetMapping(value = "users", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<UserDto> listUsers(HttpServletRequest request) {
         authService.requireRole(request, ADMIN);
-        return userService.list();
+        User user = authService.logIn(request);
+        return userService.list(user);
+    }
+
+    @SecurityRequirement(name = "basicAuth")
+    @GetMapping(value = "search", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<UserDto> searchUsers(HttpServletRequest request, @RequestParam("q") String q) {
+        User user = authService.logIn(request);
+        return userService.search(user, q);
     }
 
     @ResponseStatus(HttpStatus.CREATED)
@@ -47,7 +55,8 @@ public class UserController {
     @GetMapping(value = "users/{username}", produces = MediaType.APPLICATION_JSON_VALUE)
     public UserDto getUser(HttpServletRequest request, @PathVariable String username) {
         //authService.requireRole(request, ADMIN);
-        return userService.get(username);
+        User user = authService.logIn(request);
+        return userService.get(user, username);
     }
 
     @SecurityRequirement(name = "basicAuth")
@@ -62,7 +71,7 @@ public class UserController {
     @PostMapping(value = "users/login", produces = MediaType.APPLICATION_JSON_VALUE)
     public UserDto logIn(HttpServletRequest request) {
         User user = authService.logIn(request);
-        return userService.get(user.getUsername());
+        return userService.get(user, user.getUsername());
     }
 
     @SecurityRequirement(name = "basicAuth")

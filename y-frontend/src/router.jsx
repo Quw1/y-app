@@ -1,14 +1,28 @@
 // src/router.jsx
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import LoginPage from "@/pages/auth/LoginPage";
 import HomePage from "@/pages";
 import { useAuth } from "@/hooks/useAuth";
 import UserProfile from "./pages/users/UserProfile";
 import Layout from "./pages/Layout";
+import CurrentUserProfile from "./pages/users/CurrentUserProfile";
+import SearchPage from "./pages/search/SearchPage";
 
 function PrivateRoute({ children }) {
   const { user } = useAuth();
   return user ? children : <Navigate to="/login" />;
+}
+
+
+function UserProfileRoute() {
+  const { username } = useParams();
+  const { user } = useAuth();
+
+  if (username === user.username) {
+    return <Navigate to="/profile" replace />;
+  }
+
+  return <UserProfile />;
 }
 
 export default function AppRouter() {
@@ -24,10 +38,26 @@ export default function AppRouter() {
             </PrivateRoute>
           }
         />
+        <Route path="/profile" element={
+          <PrivateRoute>
+            <Layout>
+              <CurrentUserProfile />
+            </Layout>
+          </PrivateRoute>
+        } />
         <Route path="/user/:username" element={
-          <Layout>
-            <UserProfile />
-          </Layout>
+          <PrivateRoute>
+            <Layout>
+              <UserProfileRoute />
+            </Layout>
+          </PrivateRoute>
+        } />
+        <Route path="/search" element={
+          <PrivateRoute>
+            <Layout>
+              <SearchPage />
+            </Layout>
+          </PrivateRoute>
         } />
       </Routes>
     </BrowserRouter>

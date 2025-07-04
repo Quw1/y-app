@@ -58,23 +58,23 @@ public class FollowService {
         followRepo.delete(follow);
     }
 
-    public List<UserDto> listFollowers(String username) {
+    public List<UserDto> listFollowers(User currentUser, String username) {
         User user = userRepo.findByUsername(username)
                 .orElseThrow(() -> ClientErrors.userNotFound(username));
 
         return followRepo.findAllByFollowing(user).stream()
                 .map(Follow::getFollower)
-                .map(UserService::toDto)
+                .map(userr -> UserService.toDto(userr, currentUser, followRepo))
                 .toList();
     }
 
-    public List<UserDto> listFollowing(String username) {
+    public List<UserDto> listFollowing(User currentUser, String username) {
         User user = userRepo.findByUsername(username)
                 .orElseThrow(() -> ClientErrors.userNotFound(username));
 
         return followRepo.findAllByFollower(user).stream()
                 .map(Follow::getFollowing)
-                .map(UserService::toDto)
+                .map(userr -> UserService.toDto(userr, currentUser, followRepo))
                 .toList();
     }
 

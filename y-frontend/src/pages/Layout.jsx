@@ -2,6 +2,7 @@ import Feed from "@/components/Feed";
 import Sidebar from "@/components/Sidebar";
 import Trending from "@/components/Trending";
 import UserCard from "@/components/UserCard";
+import { Toaster } from "sonner";
 
 export default function Layout({ children }) {
     return (
@@ -9,9 +10,10 @@ export default function Layout({ children }) {
             <Sidebar />
             <main className="p-4 space-y-4">
                 {children}
+                <Toaster richColors closeButton />
             </main>
             <aside className="p-4 hidden md:block space-y-4">
-                
+
                 <Trending />
             </aside>
         </div>

@@ -1,29 +1,35 @@
 package oth.ics.wtp.ybackend.services;
 
+import lombok.RequiredArgsConstructor;
 import oth.ics.wtp.ybackend.Crypto;
 import oth.ics.wtp.ybackend.dtos.CreateUserDto;
 import oth.ics.wtp.ybackend.dtos.UserDto;
 import oth.ics.wtp.ybackend.ClientErrors;
 import oth.ics.wtp.ybackend.entities.User;
+import oth.ics.wtp.ybackend.repositories.FollowRepository;
 import oth.ics.wtp.ybackend.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository userRepo;
+    private final FollowRepository followRepository;
 
-    @Autowired
-    public UserService(UserRepository userRepo) {
-        this.userRepo = userRepo;
+    public List<UserDto> list(User currentUser) {
+        return userRepo.findAll().stream()
+                .map(user -> toDto(user, currentUser, followRepository))
+                .toList();
     }
 
-    public List<UserDto> list() {
-        return userRepo.findAll().stream()
-                .map(UserService::toDto)
+    public List<UserDto> search(User currentUser, String query) {
+        return userRepo.findByUsernameContainingIgnoreCase(query).stream()
+                .map(user -> toDto(user, currentUser, followRepository))
                 .toList();
     }
 
@@ -39,23 +45,35 @@ public class UserService {
 
         User user = fromDto(dto);
         userRepo.save(user);
-        return toDto(user);
+        return toDto(user, user, followRepository);
     }
 
-    public UserDto get(String username) {
+    public UserDto get(User currentUser, String username) {
         return userRepo.findByUsername(username)
-                .map(UserService::toDto)
+                .map(user -> toDto(user, currentUser, followRepository))
                 .orElseThrow(() -> ClientErrors.userNotFound(username));
     }
 
     public void delete(String username) {
-        User user = userRepo.findByUsername(username)
-                .orElseThrow(() -> ClientErrors.userNotFound(username));
+        User user = getUserObjectByUsername(username);
         userRepo.delete(user);
     }
 
-    static public UserDto toDto(User user) {
-        return new UserDto(user.getUsername(), user.getDisplayName(), user.getRoles());
+    private User getUserObjectByUsername(String username) {
+        return userRepo.findByUsername(username)
+                .orElseThrow(() -> ClientErrors.userNotFound(username));
+    }
+
+
+
+    static public UserDto toDto(User user, User currentUser, FollowRepository followRepository) {
+        Boolean isFollowing;
+        if (Objects.equals(user.getUsername(), currentUser.getUsername())) {
+            isFollowing = null;
+        } else {
+            isFollowing = followRepository.existsByFollowerAndFollowing(currentUser, user);
+        }
+        return new UserDto(user.getUsername(), user.getDisplayName(), user.getRoles(), isFollowing);
     }
 
     static public User fromDto(CreateUserDto dto) {

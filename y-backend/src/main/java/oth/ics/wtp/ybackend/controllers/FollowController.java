@@ -45,14 +45,16 @@ public class FollowController {
 
     // Get followers of the user
     @GetMapping(value = "{username}/followers", produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<UserDto> listFollowers(@PathVariable String username) {
-        return followService.listFollowers(username);
+    public List<UserDto> listFollowers(HttpServletRequest request, @PathVariable String username) {
+        User user = authService.logIn(request);
+        return followService.listFollowers(user, username);
     }
 
     // Get following of the user
     @GetMapping(value = "{username}/following", produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<UserDto> listFollowing(@PathVariable String username) {
-        return followService.listFollowing(username);
+    public List<UserDto> listFollowing(HttpServletRequest request, @PathVariable String username) {
+        User user = authService.logIn(request);
+        return followService.listFollowing(user, username);
     }
 }
 

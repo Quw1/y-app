@@ -1,5 +1,6 @@
 // hooks/usePostHandlers.js
 import { api } from "@/lib/api";
+import { toast } from "sonner";
 
 export function usePostHandlers(refetch) {
   const handleFollow = async (username) => {
@@ -33,5 +34,18 @@ export function usePostHandlers(refetch) {
     }
   };
 
-  return { handleFollow, handleUnfollow, handleLike };
+
+  const handleDelete = async (postId) => {
+    try {
+      await api.delete(`/posts/${postId}`);
+      if (typeof refetch === "function") refetch();
+    } catch (err) {
+      console.error("Failed to delete post:", err);
+      toast.error("Failed to delete post", {
+        description: err.message,
+      });
+    }
+  };
+
+  return { handleFollow, handleUnfollow, handleLike, handleDelete };
 }

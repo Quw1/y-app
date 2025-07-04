@@ -5,6 +5,9 @@ export const api = axios.create({
   baseURL: API_URL,
 });
 
+export function getAuth () {
+  return api.defaults.headers.common["Authorization"]
+}
 
 export function setAuth(username, password) {
   const token = btoa(`${username}:${password}`);

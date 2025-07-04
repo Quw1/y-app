@@ -9,7 +9,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Home, User, Bell, Settings, Menu } from "lucide-react";
+import { Home, User, Settings, Menu, Search } from "lucide-react";
 import { useState } from "react";
 import UserCard from "@/components/UserCard"
 import { useAuth } from "@/hooks/useAuth";
@@ -17,8 +17,8 @@ import { Link, NavLink } from "react-router-dom";
 
 const navItems = [
   { icon: Home, label: "Home", href: "/" },
-  { icon: User, label: "🚧 Profile", href: "/profile" },
-  { icon: Bell, label: "🚧 Notifications", href: "/notifications" },
+    { icon: Search, label: "Search", href: "/search" },
+  { icon: User, label: "Profile", href: "/profile" },
   { icon: Settings, label: "🚧 Settings", href: "/settings" },
 ];
 
