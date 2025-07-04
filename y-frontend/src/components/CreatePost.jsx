@@ -32,7 +32,7 @@ export default function CreatePost({onPostCreated}) {
                 <Card className="shadow">
                     <CardContent className="p-4 space-y-2">
                         <label htmlFor="post-content" className="block mb-2 text-sm font-semibold pl-1">
-                            What's youre reasoning?
+                            What's happening and whY?
                         </label>
                         <Textarea
                             id="post-content"
