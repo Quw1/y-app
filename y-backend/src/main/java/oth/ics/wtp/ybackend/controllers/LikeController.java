@@ -26,7 +26,7 @@ public class LikeController {
     @PostMapping("posts/{postId}/like")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void likePost(HttpServletRequest request, @PathVariable String postId) {
-        User user = authService.logIn(request);
+        User user = authService.getAuthenticatedUser(request);
         likeService.likePost(UUID.fromString(postId), user.getUsername());
     }
 
@@ -34,7 +34,7 @@ public class LikeController {
     @PostMapping("posts/{postId}/unlike")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void unlikePost(HttpServletRequest request, @PathVariable String postId) {
-        User user = authService.logIn(request);
+        User user = authService.getAuthenticatedUser(request);
         likeService.unlikePost(UUID.fromString(postId), user.getUsername());
     }
 }

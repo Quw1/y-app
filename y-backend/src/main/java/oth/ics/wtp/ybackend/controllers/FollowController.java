@@ -30,7 +30,7 @@ public class FollowController {
     @PostMapping("{userId}/follow")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void follow(HttpServletRequest request, @PathVariable String userId) {
-        User follower = authService.logIn(request);
+        User follower = authService.getAuthenticatedUser(request);
         followService.follow(follower.getUsername(), userId);
     }
 
@@ -39,21 +39,23 @@ public class FollowController {
     @PostMapping("{userId}/unfollow")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void unfollow(HttpServletRequest request, @PathVariable String userId) {
-        User follower = authService.logIn(request);
+        User follower = authService.getAuthenticatedUser(request);
         followService.unfollow(follower.getUsername(), userId);
     }
 
     // Get followers of the user
+    @SecurityRequirement(name = "basicAuth")
     @GetMapping(value = "{username}/followers", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<UserDto> listFollowers(HttpServletRequest request, @PathVariable String username) {
-        User user = authService.logIn(request);
+        User user = authService.getAuthenticatedUser(request);
         return followService.listFollowers(user, username);
     }
 
     // Get following of the user
+    @SecurityRequirement(name = "basicAuth")
     @GetMapping(value = "{username}/following", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<UserDto> listFollowing(HttpServletRequest request, @PathVariable String username) {
-        User user = authService.logIn(request);
+        User user = authService.getAuthenticatedUser(request);
         return followService.listFollowing(user, username);
     }
 }
